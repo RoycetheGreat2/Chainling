@@ -4,6 +4,9 @@ A document Q&A app. Upload PDFs, Word docs, or text files, then ask questions ab
 
 Built with a FastAPI backend, a React frontend (single HTML file), and Groq's Llama 3.3 70B for the chat model. Documents are indexed using local HuggingFace embeddings and stored in ChromaDB.
 
+![Screenshot 1](ss1.png)
+![Screenshot 2](ss2.png)
+
 ## Setup
 
 ### 1. Clone the repo
