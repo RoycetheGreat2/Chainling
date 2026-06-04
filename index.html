@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Chainling - Legal Workspace</title>
+    <meta name="description" content="Chainling — AI-powered legal document workspace with RAG-based document analysis and chat."/>
+    
+    <!-- Scripts & Styles -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    
+    <!-- React & React Router -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "on-secondary-container": "#63627a",
+                "primary-fixed-dim": "#c0c1ff",
+                "on-background": "#0b1c30",
+                "surface-variant": "#d3e4fe",
+                "on-tertiary-fixed-variant": "#384953",
+                "on-primary-fixed-variant": "#2f2ebe",
+                "on-error-container": "#93000a",
+                "outline-variant": "#c7c4d7",
+                "surface-container-high": "#dce9ff",
+                "surface-bright": "#f8f9ff",
+                "inverse-primary": "#c0c1ff",
+                "surface-container-low": "#eff4ff",
+                "surface-container": "#e5eeff",
+                "inverse-on-surface": "#eaf1ff",
+                "secondary-fixed-dim": "#c6c4df",
+                "tertiary": "#4e5e68",
+                "on-primary-fixed": "#07006c",
+                "tertiary-container": "#667781",
+                "on-primary-container": "#fffbff",
+                "on-secondary-fixed-variant": "#45455b",
+                "surface-container-lowest": "#ffffff",
+                "secondary": "#5d5c74",
+                "on-surface-variant": "#464554",
+                "tertiary-fixed-dim": "#b7c9d5",
+                "primary": "#6366f1",
+                "on-error": "#ffffff",
+                "primary-fixed": "#e1e0ff",
+                "inverse-surface": "#213145",
+                "surface-dim": "#cbdbf5",
+                "error": "#ba1a1a",
+                "on-secondary": "#ffffff",
+                "tertiary-fixed": "#d3e5f1",
+                "surface": "#f8f9ff",
+                "surface-tint": "#494bd6",
+                "error-container": "#ffdad6",
+                "primary-container": "#6063ee",
+                "outline": "#767586",
+                "surface-container-highest": "#d3e4fe",
+                "on-surface": "#0b1c30",
+                "secondary-container": "#e2e0fc",
+                "background": "#f8f9ff",
+                "on-secondary-fixed": "#1a1a2e",
+                "on-tertiary-container": "#fbfcff",
+                "secondary-fixed": "#e2e0fc",
+                "on-tertiary-fixed": "#0c1e26",
+                "on-tertiary": "#ffffff",
+                "on-primary": "#ffffff"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.375rem",
+                "md": "0.375rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+              },
+              "spacing": {
+                "stack-sm": "8px",
+                "margin-mobile": "16px",
+                "gutter": "24px",
+                "stack-md": "16px",
+                "sidebar-width": "280px",
+                "container-max": "1280px",
+                "stack-lg": "32px"
+              },
+              "fontFamily": {
+                "title-lg": ["Inter", "sans-serif"],
+                "headline-lg": ["Inter", "sans-serif"],
+                "body-lg": ["Inter", "sans-serif"],
+                "headline-lg-mobile": ["Inter", "sans-serif"],
+                "body-md": ["Inter", "sans-serif"],
+                "label-md": ["Inter", "sans-serif"],
+                "headline-md": ["Inter", "sans-serif"],
+                "display-lg": ["Inter", "sans-serif"],
+                "label-sm": ["Inter", "sans-serif"],
+                "sans": ["Inter", "sans-serif"]
+              }
+            }
+          }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .chat-scroll::-webkit-scrollbar { width: 6px; }
+        .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+        .chat-scroll::-webkit-scrollbar-thumb { background-color: #c7c4d7; border-radius: 20px; }
+        
+        .chat-bubble-shadow { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #c7c4d7; border-radius: 4px; }
+
+        /* Modal backdrop */
+        .modal-backdrop {
+            background: rgba(11, 28, 48, 0.45);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Drag-over highlight */
+        .drag-over {
+            border-color: #6366f1 !important;
+            background-color: #e1e0ff !important;
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-sans min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+        const { createRoot } = ReactDOM;
+
+        const API = 'http://localhost:8000';
+
+        // =====================================================================
+        // Utility: Time-ago formatter
+        // =====================================================================
+        const timeAgo = (isoStr) => {
+            if (!isoStr) return '';
+            const diff = Date.now() - new Date(isoStr).getTime();
+            const mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'just now';
+            if (mins < 60) return `${mins}m ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs}h ago`;
+            return `${Math.floor(hrs / 24)}d ago`;
+        };
+
+        // =====================================================================
+        // Component: New Group Modal
+        // =====================================================================
+        const NewGroupModal = ({ show, onClose, onCreated }) => {
+            const [name, setName] = useState('');
+            const [desc, setDesc] = useState('');
+            const [loading, setLoading] = useState(false);
+            const inputRef = useRef(null);
+
+            useEffect(() => {
+                if (show && inputRef.current) {
+                    setTimeout(() => inputRef.current.focus(), 100);
+                }
+                if (show) { setName(''); setDesc(''); }
+            }, [show]);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!name.trim()) return;
+                setLoading(true);
+                try {
+                    const res = await fetch(`${API}/groups`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: name.trim(), description: desc.trim() }),
+                    });
+                    const group = await res.json();
+                    onCreated(group);
+                    onClose();
+                } catch (err) {
+                    console.error('Failed to create group:', err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (!show) return null;
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop animate-fade-in" onClick={onClose}>
+                    <div className="bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 w-full max-w-md mx-4 animate-fade-in-up" onClick={e => e.stopPropagation()}>
+                        <div className="px-6 pt-6 pb-4 border-b border-outline-variant/30">
+                            <h2 className="font-headline-md text-[20px] font-semibold text-on-background flex items-center gap-2">
+                                <span className="material-symbols-outlined text-primary">create_new_folder</span>
+                                Create New Group
+                            </h2>
+                            <p className="font-body-md text-on-surface-variant text-sm mt-1">Groups keep your documents and chats organized and isolated.</p>
+                        </div>
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            <div>
+                                <label className="block font-label-md text-on-surface-variant text-sm mb-1.5">Group Name *</label>
+                                <input
+                                    ref={inputRef}
+                                    type="text"
+                                    value={name}
+                                    onChange={e => setName(e.target.value)}
+                                    placeholder="e.g., Legal Review, Product Specs"
+                                    className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg py-2.5 px-3.5 text-[15px] focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all font-body-md text-on-surface placeholder:text-outline"
+                                    required
+                                    id="new-group-name-input"
+                                />
+                            </div>
+                            <div>
+                                <label className="block font-label-md text-on-surface-variant text-sm mb-1.5">Description (optional)</label>
+                                <input
+                                    type="text"
+                                    value={desc}
+                                    onChange={e => setDesc(e.target.value)}
+                                    placeholder="Brief description of this group's purpose"
+                                    className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg py-2.5 px-3.5 text-[15px] focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all font-body-md text-on-surface placeholder:text-outline"
+                                    id="new-group-desc-input"
+                                />
+                            </div>
+                            <div className="flex gap-3 pt-2 justify-end">
+                                <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-lg font-label-md text-on-surface-variant hover:bg-surface-container-high transition-colors" id="cancel-group-btn">
+                                    Cancel
+                                </button>
+                                <button type="submit" disabled={!name.trim() || loading} className="px-5 py-2.5 rounded-lg font-label-md bg-primary text-on-primary hover:bg-[#4F46E5] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2" id="create-group-btn">
+                                    {loading && <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>}
+                                    Create Group
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // =====================================================================
+        // Component: Rename Chat Modal
+        // =====================================================================
+        const RenameChatModal = ({ show, chat, onClose, onRenamed }) => {
+            const [name, setName] = useState('');
+            const inputRef = useRef(null);
+
+            useEffect(() => {
+                if (show && chat) {
+                    setName(chat.name);
+                    setTimeout(() => inputRef.current?.focus(), 100);
+                }
+            }, [show, chat]);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!name.trim()) return;
+                try {
+                    const res = await fetch(`${API}/chats/${chat.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: name.trim() }),
+                    });
+                    const updated = await res.json();
+                    onRenamed(updated);
+                    onClose();
+                } catch (err) {
+                    console.error('Failed to rename chat:', err);
+                }
+            };
+
+            if (!show) return null;
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop animate-fade-in" onClick={onClose}>
+                    <div className="bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 w-full max-w-sm mx-4 animate-fade-in-up" onClick={e => e.stopPropagation()}>
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            <h2 className="font-headline-md text-[18px] font-semibold text-on-background">Rename Chat</h2>
+                            <input
+                                ref={inputRef}
+                                type="text"
+                                value={name}
+                                onChange={e => setName(e.target.value)}
+                                className="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg py-2.5 px-3.5 text-[15px] focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all font-body-md text-on-surface"
+                                required
+                                id="rename-chat-input"
+                            />
+                            <div className="flex gap-3 justify-end">
+                                <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg font-label-md text-on-surface-variant hover:bg-surface-container-high transition-colors">Cancel</button>
+                                <button type="submit" disabled={!name.trim()} className="px-4 py-2 rounded-lg font-label-md bg-primary text-on-primary hover:bg-[#4F46E5] transition-colors shadow-sm disabled:opacity-50">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // =====================================================================
+        // Component: Sidebar
+        // =====================================================================
+        const Sidebar = ({ mobileMenuOpen, setMobileMenuOpen, groups, selectedGroupId, selectedChatId, onSelectGroup, onSelectChat, onNewGroup, chats, onNewChat, onDeleteChat, onRenameChat, onDeleteGroup }) => {
+            const [expandedGroups, setExpandedGroups] = useState({});
+
+            // Auto-expand the selected group
+            useEffect(() => {
+                if (selectedGroupId) {
+                    setExpandedGroups(prev => ({ ...prev, [selectedGroupId]: true }));
+                }
+            }, [selectedGroupId]);
+
+            const toggleExpand = (groupId) => {
+                setExpandedGroups(prev => ({ ...prev, [groupId]: !prev[groupId] }));
+            };
+
+            const groupChats = (groupId) => chats.filter(c => c.group_id === groupId);
+
+            return (
+                <nav className={`fixed md:left-0 top-0 h-full w-[280px] flex flex-col py-stack-lg bg-surface-container border-r border-outline-variant/30 z-20 transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`} id="mobile-sidebar">
+                    {/* Logo */}
+                    <div className="px-gutter mb-stack-lg flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+                                <span className="material-symbols-outlined fill text-white">hub</span>
+                            </div>
+                            <div>
+                                <h1 className="font-headline-md text-[24px] font-bold text-primary leading-tight">Chainling</h1>
+                                <p className="font-label-sm text-[12px] text-primary/60">Intellectual Clarity</p>
+                            </div>
+                        </div>
+                        <button className="md:hidden text-on-surface" onClick={() => setMobileMenuOpen(false)}>
+                            <span className="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    {/* + New Group Button */}
+                    <div className="px-gutter mb-stack-md">
+                        <button onClick={onNewGroup} className="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-2 px-4 rounded-md font-label-md hover:bg-[#4F46E5] transition-colors shadow-sm" id="new-group-btn">
+                            <span className="material-symbols-outlined text-[18px]">add</span>
+                            + New Group
+                        </button>
+                    </div>
+
+                    {/* Group List */}
+                    <div className="flex-1 overflow-y-auto px-4 space-y-1 custom-scrollbar">
+                        {groups.length === 0 && (
+                            <div className="text-center py-8 px-4">
+                                <span className="material-symbols-outlined text-outline-variant text-[40px] mb-2 block">folder_off</span>
+                                <p className="font-body-md text-on-surface-variant text-sm">No groups yet.</p>
+                                <p className="font-label-sm text-outline text-xs mt-1">Click "+ New Group" to get started.</p>
+                            </div>
+                        )}
+                        {groups.map(group => {
+                            const isSelected = selectedGroupId === group.id;
+                            const isExpanded = expandedGroups[group.id];
+                            const gChats = groupChats(group.id);
+
+                            return (
+                                <div key={group.id} className="mb-1">
+                                    {/* Group row */}
+                                    <div className={`w-full flex items-center justify-between px-3 py-2 rounded-md cursor-pointer transition-colors group/row ${isSelected && !selectedChatId ? 'bg-primary/10 text-primary font-bold border-l-4 border-primary pl-3' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest pl-4'}`}>
+                                        <div className="flex items-center gap-2 flex-1 min-w-0" onClick={() => { onSelectGroup(group.id); }}>
+                                            <button onClick={(e) => { e.stopPropagation(); toggleExpand(group.id); }} className="shrink-0 hover:text-primary transition-colors p-0.5">
+                                                <span className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}>chevron_right</span>
+                                            </button>
+                                            <span className={`material-symbols-outlined text-[20px] shrink-0 ${isSelected && !selectedChatId ? 'fill' : ''}`}>folder</span>
+                                            <span className="font-label-md truncate">{group.name}</span>
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <span className={`${isSelected && !selectedChatId ? 'bg-primary text-on-primary' : 'bg-surface-variant text-on-surface-variant'} font-label-sm rounded-full px-2 py-0.5 text-[11px]`}>{group.doc_count || 0}</span>
+                                            <button onClick={(e) => { e.stopPropagation(); if (confirm(`Delete group "${group.name}" and all its documents and chats?`)) onDeleteGroup(group.id); }} className="opacity-0 group-hover/row:opacity-100 transition-opacity text-outline-variant hover:text-error p-0.5">
+                                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Expanded: chats + New Chat */}
+                                    {isExpanded && (
+                                        <div className="ml-6 mt-1 space-y-0.5 border-l border-outline-variant/30 pl-3 animate-fade-in">
+                                            {gChats.map(chat => (
+                                                <div key={chat.id} className={`flex items-center justify-between py-1.5 px-2 rounded-md transition-colors cursor-pointer group/chat ${selectedChatId === chat.id ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-highest'}`} onClick={() => onSelectChat(group.id, chat.id)}>
+                                                    <div className="flex flex-col min-w-0 flex-1">
+                                                        <span className={`font-label-md truncate ${selectedChatId === chat.id ? 'font-semibold text-primary' : 'text-on-surface'}`}>{chat.name}</span>
+                                                        <span className="font-label-sm text-on-surface-variant text-[10px]">{timeAgo(chat.created_at)}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-0.5 opacity-0 group-hover/chat:opacity-100 transition-opacity">
+                                                        <button onClick={(e) => { e.stopPropagation(); onRenameChat(chat); }} className="text-outline-variant hover:text-primary p-0.5" title="Rename">
+                                                            <span className="material-symbols-outlined text-[14px]">edit</span>
+                                                        </button>
+                                                        <button onClick={(e) => { e.stopPropagation(); if (confirm(`Delete chat "${chat.name}"?`)) onDeleteChat(chat.id); }} className="text-outline-variant hover:text-error p-0.5" title="Delete">
+                                                            <span className="material-symbols-outlined text-[14px]">delete</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            <button onClick={() => onNewChat(group.id)} className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-primary/70 hover:text-primary hover:bg-surface-container-highest transition-colors font-label-sm" id={`new-chat-btn-${group.id}`}>
+                                                <span className="material-symbols-outlined text-[14px]">add</span>
+                                                + New Chat
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </nav>
+            );
+        };
+
+        // =====================================================================
+        // Component: Topbar
+        // =====================================================================
+        const Topbar = ({ setMobileMenuOpen, title, icon }) => (
+            <header className="flex justify-between items-center px-gutter h-16 w-full bg-surface border-b border-outline-variant shadow-sm z-10 sticky top-0 shrink-0" id="topbar">
+                <div className="flex items-center gap-4">
+                    <button className="md:hidden text-on-surface hover:opacity-80 transition-opacity p-2" onClick={() => setMobileMenuOpen(true)}>
+                        <span className="material-symbols-outlined">menu</span>
+                    </button>
+                    {title ? (
+                        <div className="flex items-center gap-3 truncate">
+                            {icon && <span className="material-symbols-outlined text-outline">{icon}</span>}
+                            <h2 className="font-title-lg text-[20px] font-semibold text-primary truncate">{title}</h2>
+                        </div>
+                    ) : (
+                        <div className="flex-1 max-w-md hidden md:block">
+                            <div className="relative">
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+                                <input className="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 text-[16px] focus:ring-2 focus:ring-primary outline-none transition-shadow" placeholder="Search documents..." type="text" id="search-input"/>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                <div className="flex items-center gap-4 ml-auto">
+                    <button className="text-on-surface-variant hover:text-primary hover:opacity-80 transition-opacity p-2 rounded-full hover:bg-surface-container" id="help-btn">
+                        <span className="material-symbols-outlined">help</span>
+                    </button>
+                </div>
+            </header>
+        );
+
+        // =====================================================================
+        // Component: GroupView (Document Upload + Library)
+        // =====================================================================
+        const GroupView = ({ group, documents, onUpload, onDeleteDoc, onRefreshDocs }) => {
+            const [dragOver, setDragOver] = useState(false);
+            const fileInputRef = useRef(null);
+
+            // Poll for processing documents
+            useEffect(() => {
+                const hasProcessing = documents.some(d => d.status === 'Processing');
+                if (!hasProcessing) return;
+                const interval = setInterval(() => {
+                    onRefreshDocs();
+                }, 3000);
+                return () => clearInterval(interval);
+            }, [documents, onRefreshDocs]);
+
+            const handleFiles = (files) => {
+                if (files.length > 0) onUpload(files);
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                setDragOver(false);
+                handleFiles(Array.from(e.dataTransfer.files));
+            };
+
+            const getDocIcon = (type) => {
+                if (type === 'pdf') return 'picture_as_pdf';
+                if (type === 'docx') return 'description';
+                return 'article';
+            };
+
+            const getDocColorClass = (type) => {
+                if (type === 'pdf') return 'bg-red-50 text-red-500';
+                if (type === 'docx') return 'bg-blue-50 text-blue-500';
+                return 'bg-gray-50 text-gray-500';
+            };
+
+            return (
+                <div className="p-gutter flex-1 overflow-y-auto max-w-[1000px] mx-auto w-full">
+                    <div className="mb-stack-lg">
+                        <h2 className="font-headline-lg text-[32px] font-semibold text-on-background mb-2">{group.name}</h2>
+                        <p className="font-body-md text-[16px] text-on-surface-variant">
+                            {group.description || 'Upload and manage documents for analysis and querying.'}
+                        </p>
+                    </div>
+
+                    {/* Drop Zone */}
+                    <div
+                        className={`bg-surface-container-lowest rounded-xl border-2 border-dashed border-primary-fixed-dim p-12 flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md hover:border-primary transition-all duration-300 cursor-pointer mb-stack-lg group ${dragOver ? 'drag-over' : ''}`}
+                        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                        onDragLeave={() => setDragOver(false)}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current?.click()}
+                        id="drop-zone"
+                    >
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            multiple
+                            accept=".pdf,.docx,.txt"
+                            className="hidden"
+                            onChange={e => handleFiles(Array.from(e.target.files))}
+                            id="file-input"
+                        />
+                        <div className="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <span className="material-symbols-outlined text-primary text-[32px]">upload_file</span>
+                        </div>
+                        <h3 className="font-title-lg text-[20px] font-semibold text-on-background mb-2">
+                            {dragOver ? 'Drop files here!' : 'Drag-and-drop documents'}
+                        </h3>
+                        <p className="font-body-md text-outline mb-6">Drop PDFs, TXT, DOCX here, or click to browse.</p>
+                        <button className="bg-surface-variant text-primary font-label-md px-6 py-2.5 rounded-full hover:bg-primary-container hover:text-on-primary transition-colors shadow-sm" onClick={e => { e.stopPropagation(); fileInputRef.current?.click(); }} id="browse-files-btn">
+                            Browse Files
+                        </button>
+                    </div>
+
+                    {/* Document Library */}
+                    <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm overflow-hidden mb-8">
+                        <div className="px-6 py-4 border-b border-outline-variant/50 bg-surface/50 flex justify-between items-center">
+                            <h3 className="font-title-lg text-[20px] font-semibold text-on-background">Document Library</h3>
+                            <span className="font-label-sm text-outline-variant">{documents.length} files</span>
+                        </div>
+                        {documents.length === 0 ? (
+                            <div className="p-8 text-center">
+                                <span className="material-symbols-outlined text-outline-variant text-[36px] mb-2 block">description</span>
+                                <p className="font-body-md text-on-surface-variant">No documents yet. Upload files above to get started.</p>
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-outline-variant/30">
+                                {documents.map((doc) => (
+                                    <div key={doc.id} className="flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors group/doc">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-10 h-10 rounded flex items-center justify-center ${getDocColorClass(doc.type)}`}>
+                                                <span className="material-symbols-outlined">{getDocIcon(doc.type)}</span>
+                                            </div>
+                                            <div>
+                                                <h4 className="font-label-md text-on-background font-medium">{doc.name}</h4>
+                                                <p className="font-label-sm text-outline-variant text-[12px]">{doc.size}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-6">
+                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-[12px] border ${
+                                                doc.status === 'Indexed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                                doc.status === 'Error' ? 'bg-red-50 text-red-700 border-red-200' :
+                                                'bg-amber-50 text-amber-700 border-amber-200'
+                                            }`}>
+                                                <span className={`w-1.5 h-1.5 rounded-full ${
+                                                    doc.status === 'Indexed' ? 'bg-emerald-500' :
+                                                    doc.status === 'Error' ? 'bg-red-500' :
+                                                    'bg-amber-500 animate-pulse'
+                                                }`}></span>
+                                                {doc.status}
+                                            </span>
+                                            <button onClick={() => { if (confirm(`Delete "${doc.name}"?`)) onDeleteDoc(doc.id); }} className="text-outline-variant hover:text-error opacity-0 group-hover/doc:opacity-100 transition-opacity" id={`delete-doc-${doc.id}`}>
+                                                <span className="material-symbols-outlined">delete</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // =====================================================================
+        // Component: Chat Message Bubbles
+        // =====================================================================
+        const AIBubble = ({ message }) => (
+            <div className="flex gap-4 items-start w-full pr-8 md:pr-16 animate-fade-in-up">
+                <div className="w-8 h-8 rounded-md bg-surface-container-lowest border border-outline-variant shadow-sm flex items-center justify-center shrink-0 mt-1">
+                    <span className="material-symbols-outlined text-primary text-[20px]">smart_toy</span>
+                </div>
+                <div className="flex flex-col gap-3 min-w-0">
+                    <div className="bg-surface-container-lowest text-on-surface rounded-2xl rounded-tl-sm p-4 md:p-5 chat-bubble-shadow border border-[#CBD5E1]">
+                        <p className="font-body-md text-[16px] leading-relaxed text-on-surface whitespace-pre-wrap">{message.content}</p>
+                    </div>
+                    {message.sources && message.sources.length > 0 && (
+                        <div className="flex flex-wrap gap-2 items-center">
+                            <span className="text-outline text-xs uppercase tracking-wider font-semibold mr-1">Sources:</span>
+                            {message.sources.map((src, i) => (
+                                <span key={i} className="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant/50 px-3 py-1.5 rounded-full shadow-sm">
+                                    <span className="material-symbols-outlined text-[14px] text-tertiary">description</span>
+                                    <span className="font-label-sm text-[12px] text-on-surface-variant">{src.document_name} <span className="opacity-60 font-normal">({src.page_or_section})</span></span>
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+
+        const UserBubble = ({ message }) => (
+            <div className="flex gap-4 items-start w-full pl-8 md:pl-16 justify-end animate-fade-in-up">
+                <div className="flex flex-col gap-2 min-w-0 max-w-[85%]">
+                    <div className="bg-[#6366F1] text-surface-container-lowest rounded-2xl rounded-tr-sm p-4 md:p-5 shadow-md border border-[#4F46E5]/20">
+                        <p className="font-body-md text-[16px] whitespace-pre-wrap">{message.content}</p>
+                    </div>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 shadow-sm flex items-center justify-center shrink-0 mt-1">
+                    <span className="material-symbols-outlined text-primary text-[18px]">person</span>
+                </div>
+            </div>
+        );
+
+        const TypingIndicator = () => (
+            <div className="flex gap-4 items-start w-full pr-8 opacity-60 animate-fade-in">
+                <div className="w-8 h-8 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0 mt-1">
+                    <span className="material-symbols-outlined text-primary text-[20px]">smart_toy</span>
+                </div>
+                <div className="bg-surface-container-lowest rounded-2xl rounded-tl-sm p-4 border border-[#CBD5E1] flex items-center gap-1.5 w-16 h-[52px]">
+                    <div className="w-2 h-2 bg-outline-variant rounded-full animate-bounce" style={{animationDelay: "0ms"}}></div>
+                    <div className="w-2 h-2 bg-outline-variant rounded-full animate-bounce" style={{animationDelay: "150ms"}}></div>
+                    <div className="w-2 h-2 bg-outline-variant rounded-full animate-bounce" style={{animationDelay: "300ms"}}></div>
+                </div>
+            </div>
+        );
+
+        // =====================================================================
+        // Component: ChatView
+        // =====================================================================
+        const ChatView = ({ chat, group, messages, isLoading, onSendMessage }) => {
+            const [inputText, setInputText] = useState('');
+            const textareaRef = useRef(null);
+            const scrollRef = useRef(null);
+
+            // Auto-scroll to bottom when new messages arrive
+            useEffect(() => {
+                if (scrollRef.current) {
+                    scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+                }
+            }, [messages, isLoading]);
+
+            const handleInput = (e) => {
+                setInputText(e.target.value);
+                if (textareaRef.current) {
+                    textareaRef.current.style.height = 'auto';
+                    textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 150) + 'px';
+                }
+            };
+
+            const handleSend = () => {
+                if (!inputText.trim() || isLoading) return;
+                onSendMessage(inputText.trim());
+                setInputText('');
+                if (textareaRef.current) textareaRef.current.style.height = 'auto';
+            };
+
+            const handleKeyDown = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                }
+            };
+
+            return (
+                <main className="flex-1 overflow-hidden flex flex-col relative">
+                    <div ref={scrollRef} className="flex-1 overflow-y-auto chat-scroll p-margin-mobile md:p-gutter scroll-smooth flex flex-col items-center">
+                        <div className="w-full max-w-[800px] flex flex-col gap-stack-lg pb-32 pt-8">
+                            {/* Context badge */}
+                            <div className="text-center mb-4">
+                                <span className="inline-flex items-center justify-center bg-surface-container-high px-4 py-1.5 rounded-full text-on-surface-variant font-label-sm text-[12px] border border-outline-variant/30">
+                                    <span className="material-symbols-outlined text-[14px] mr-1.5">folder</span>
+                                    Group: {group?.name || 'Unknown'}
+                                </span>
+                            </div>
+
+                            {/* Empty state */}
+                            {messages.length === 0 && !isLoading && (
+                                <div className="text-center py-16 animate-fade-in">
+                                    <div className="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <span className="material-symbols-outlined text-primary text-[32px]">chat</span>
+                                    </div>
+                                    <h3 className="font-title-lg text-[20px] font-semibold text-on-background mb-2">Start a conversation</h3>
+                                    <p className="font-body-md text-outline max-w-md mx-auto">Ask questions about the documents in the "{group?.name}" group. The AI will only use documents from this group as context.</p>
+                                </div>
+                            )}
+
+                            {/* Messages */}
+                            {messages.map((msg) => (
+                                msg.role === 'user'
+                                    ? <UserBubble key={msg.id} message={msg} />
+                                    : <AIBubble key={msg.id} message={msg} />
+                            ))}
+
+                            {/* Typing indicator */}
+                            {isLoading && <TypingIndicator />}
+                        </div>
+                    </div>
+
+                    {/* Input bar */}
+                    <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-[#E0F2FE] via-[#E0F2FE]/90 to-transparent pt-8 pb-6 px-margin-mobile md:px-gutter flex justify-center">
+                        <div className="w-full max-w-[800px] relative bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant/40 focus-within:border-[#6366F1] focus-within:ring-2 focus-within:ring-[#6366F1]/20 transition-all flex items-end p-2 gap-2">
+                            <textarea
+                                ref={textareaRef}
+                                value={inputText}
+                                onChange={handleInput}
+                                onKeyDown={handleKeyDown}
+                                className="flex-1 bg-transparent border-none outline-none resize-none max-h-[150px] min-h-[44px] py-3 px-1 font-body-md text-[16px] text-on-surface placeholder:text-outline/70 focus:ring-0 custom-scrollbar"
+                                placeholder="Ask a question about your documents..."
+                                rows="1"
+                                disabled={isLoading}
+                                id="chat-input"
+                            ></textarea>
+                            <button
+                                onClick={handleSend}
+                                disabled={!inputText.trim() || isLoading}
+                                className="p-2.5 bg-[#6366F1] hover:bg-[#4F46E5] text-surface-container-lowest rounded-xl transition-colors shrink-0 mb-1 shadow-sm flex items-center justify-center w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+                                id="send-btn"
+                            >
+                                <span className="material-symbols-outlined text-[20px]">arrow_upward</span>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            );
+        };
+
+        // =====================================================================
+        // Component: Welcome Screen (no group selected)
+        // =====================================================================
+        const WelcomeScreen = ({ onNewGroup }) => (
+            <div className="flex-1 flex flex-col items-center justify-center p-gutter animate-fade-in">
+                <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
+                    <span className="material-symbols-outlined text-primary text-[40px]">hub</span>
+                </div>
+                <h2 className="font-headline-lg text-[28px] font-bold text-on-background mb-3">Welcome to Chainling</h2>
+                <p className="font-body-md text-on-surface-variant text-center max-w-md mb-8">
+                    Create a group to organize your documents, then start chatting with AI about their contents.
+                </p>
+                <button onClick={onNewGroup} className="flex items-center gap-2 bg-primary text-on-primary py-3 px-6 rounded-lg font-label-md hover:bg-[#4F46E5] transition-colors shadow-md" id="welcome-new-group-btn">
+                    <span className="material-symbols-outlined text-[20px]">create_new_folder</span>
+                    Create Your First Group
+                </button>
+            </div>
+        );
+
+        // =====================================================================
+        // Root App Component
+        // =====================================================================
+        const App = () => {
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            // Core state
+            const [groups, setGroups] = useState([]);
+            const [selectedGroupId, setSelectedGroupId] = useState(null);
+            const [selectedChatId, setSelectedChatId] = useState(null);
+            const [documents, setDocuments] = useState([]);
+            const [chats, setChats] = useState([]);
+            const [messages, setMessages] = useState([]);
+            const [isLoading, setIsLoading] = useState(false);
+
+            // Modal state
+            const [showNewGroupModal, setShowNewGroupModal] = useState(false);
+            const [renameChat, setRenameChat] = useState(null);
+
+            // Derived
+            const selectedGroup = groups.find(g => g.id === selectedGroupId);
+            const selectedChat = chats.find(c => c.id === selectedChatId);
+            const groupDocuments = documents.filter(d => d.group_id === selectedGroupId);
+
+            // ---- Data Fetching ----
+
+            const fetchGroups = useCallback(async () => {
+                try {
+                    const res = await fetch(`${API}/groups`);
+                    const data = await res.json();
+                    setGroups(data);
+                } catch (err) {
+                    console.error('Failed to fetch groups:', err);
+                }
+            }, []);
+
+            const fetchDocuments = useCallback(async (groupId) => {
+                try {
+                    const res = await fetch(`${API}/groups/${groupId}/documents`);
+                    const data = await res.json();
+                    setDocuments(prev => {
+                        const other = prev.filter(d => d.group_id !== groupId);
+                        return [...other, ...data];
+                    });
+                } catch (err) {
+                    console.error('Failed to fetch documents:', err);
+                }
+            }, []);
+
+            const fetchChats = useCallback(async (groupId) => {
+                try {
+                    const res = await fetch(`${API}/groups/${groupId}/chats`);
+                    const data = await res.json();
+                    setChats(prev => {
+                        const other = prev.filter(c => c.group_id !== groupId);
+                        return [...other, ...data];
+                    });
+                } catch (err) {
+                    console.error('Failed to fetch chats:', err);
+                }
+            }, []);
+
+            const fetchMessages = useCallback(async (chatId) => {
+                try {
+                    const res = await fetch(`${API}/chats/${chatId}/messages`);
+                    const data = await res.json();
+                    setMessages(data);
+                } catch (err) {
+                    console.error('Failed to fetch messages:', err);
+                }
+            }, []);
+
+            // Load groups on mount
+            useEffect(() => { fetchGroups(); }, [fetchGroups]);
+
+            // When selected group changes, fetch its docs and chats
+            useEffect(() => {
+                if (selectedGroupId) {
+                    fetchDocuments(selectedGroupId);
+                    fetchChats(selectedGroupId);
+                }
+            }, [selectedGroupId, fetchDocuments, fetchChats]);
+
+            // When selected chat changes, fetch its messages
+            useEffect(() => {
+                if (selectedChatId) {
+                    fetchMessages(selectedChatId);
+                } else {
+                    setMessages([]);
+                }
+            }, [selectedChatId, fetchMessages]);
+
+            // ---- Actions ----
+
+            const handleGroupCreated = (group) => {
+                setGroups(prev => [group, ...prev]);
+                setSelectedGroupId(group.id);
+                setSelectedChatId(null);
+            };
+
+            const handleSelectGroup = (groupId) => {
+                setSelectedGroupId(groupId);
+                setSelectedChatId(null);
+                setMobileMenuOpen(false);
+            };
+
+            const handleSelectChat = (groupId, chatId) => {
+                setSelectedGroupId(groupId);
+                setSelectedChatId(chatId);
+                setMobileMenuOpen(false);
+            };
+
+            const handleDeleteGroup = async (groupId) => {
+                try {
+                    await fetch(`${API}/groups/${groupId}`, { method: 'DELETE' });
+                    setGroups(prev => prev.filter(g => g.id !== groupId));
+                    setDocuments(prev => prev.filter(d => d.group_id !== groupId));
+                    setChats(prev => prev.filter(c => c.group_id !== groupId));
+                    if (selectedGroupId === groupId) {
+                        setSelectedGroupId(null);
+                        setSelectedChatId(null);
+                    }
+                } catch (err) {
+                    console.error('Failed to delete group:', err);
+                }
+            };
+
+            const handleUpload = async (files) => {
+                const formData = new FormData();
+                files.forEach(f => formData.append('files', f));
+                try {
+                    const res = await fetch(`${API}/groups/${selectedGroupId}/documents`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    const uploaded = await res.json();
+                    setDocuments(prev => [...uploaded, ...prev]);
+                    // Update group doc count
+                    fetchGroups();
+                } catch (err) {
+                    console.error('Failed to upload:', err);
+                }
+            };
+
+            const handleDeleteDoc = async (docId) => {
+                try {
+                    await fetch(`${API}/documents/${docId}`, { method: 'DELETE' });
+                    setDocuments(prev => prev.filter(d => d.id !== docId));
+                    fetchGroups();
+                } catch (err) {
+                    console.error('Failed to delete document:', err);
+                }
+            };
+
+            const handleNewChat = async (groupId) => {
+                try {
+                    const res = await fetch(`${API}/groups/${groupId}/chats`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({}),
+                    });
+                    const chat = await res.json();
+                    setChats(prev => [chat, ...prev]);
+                    setSelectedGroupId(groupId);
+                    setSelectedChatId(chat.id);
+                    fetchGroups();
+                } catch (err) {
+                    console.error('Failed to create chat:', err);
+                }
+            };
+
+            const handleDeleteChat = async (chatId) => {
+                try {
+                    await fetch(`${API}/chats/${chatId}`, { method: 'DELETE' });
+                    setChats(prev => prev.filter(c => c.id !== chatId));
+                    if (selectedChatId === chatId) setSelectedChatId(null);
+                    fetchGroups();
+                } catch (err) {
+                    console.error('Failed to delete chat:', err);
+                }
+            };
+
+            const handleChatRenamed = (updated) => {
+                setChats(prev => prev.map(c => c.id === updated.id ? updated : c));
+            };
+
+            const handleSendMessage = async (content) => {
+                if (!selectedChatId || isLoading) return;
+
+                // Optimistic user message
+                const tempUserMsg = {
+                    id: 'temp-user-' + Date.now(),
+                    chat_id: selectedChatId,
+                    role: 'user',
+                    content,
+                    sources: [],
+                    created_at: new Date().toISOString(),
+                };
+                setMessages(prev => [...prev, tempUserMsg]);
+                setIsLoading(true);
+
+                try {
+                    const res = await fetch(`${API}/chats/${selectedChatId}/messages`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content }),
+                    });
+                    const data = await res.json();
+
+                    // Replace temp user message with real one, add AI message
+                    setMessages(prev => {
+                        const filtered = prev.filter(m => m.id !== tempUserMsg.id);
+                        return [...filtered, data.user_message, data.ai_message];
+                    });
+                } catch (err) {
+                    console.error('Failed to send message:', err);
+                    // Remove temp message on error
+                    setMessages(prev => prev.filter(m => m.id !== tempUserMsg.id));
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const handleRefreshDocs = useCallback(() => {
+                if (selectedGroupId) fetchDocuments(selectedGroupId);
+            }, [selectedGroupId, fetchDocuments]);
+
+            // ---- Determine what to show in the main panel ----
+            let mainContent;
+            let topbarTitle = '';
+            let topbarIcon = '';
+
+            if (selectedChatId && selectedChat) {
+                topbarTitle = selectedChat.name;
+                topbarIcon = 'chat';
+                mainContent = (
+                    <ChatView
+                        chat={selectedChat}
+                        group={selectedGroup}
+                        messages={messages}
+                        isLoading={isLoading}
+                        onSendMessage={handleSendMessage}
+                    />
+                );
+            } else if (selectedGroupId && selectedGroup) {
+                topbarTitle = '';
+                mainContent = (
+                    <GroupView
+                        group={selectedGroup}
+                        documents={groupDocuments}
+                        onUpload={handleUpload}
+                        onDeleteDoc={handleDeleteDoc}
+                        onRefreshDocs={handleRefreshDocs}
+                    />
+                );
+            } else {
+                mainContent = <WelcomeScreen onNewGroup={() => setShowNewGroupModal(true)} />;
+            }
+
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    <Sidebar
+                        mobileMenuOpen={mobileMenuOpen}
+                        setMobileMenuOpen={setMobileMenuOpen}
+                        groups={groups}
+                        selectedGroupId={selectedGroupId}
+                        selectedChatId={selectedChatId}
+                        onSelectGroup={handleSelectGroup}
+                        onSelectChat={handleSelectChat}
+                        onNewGroup={() => setShowNewGroupModal(true)}
+                        chats={chats}
+                        onNewChat={handleNewChat}
+                        onDeleteChat={handleDeleteChat}
+                        onRenameChat={(chat) => setRenameChat(chat)}
+                        onDeleteGroup={handleDeleteGroup}
+                    />
+
+                    <main className="flex-1 md:ml-[280px] min-h-screen flex flex-col bg-[#E0F2FE]">
+                        <Topbar setMobileMenuOpen={setMobileMenuOpen} title={topbarTitle} icon={topbarIcon} />
+                        {mainContent}
+                    </main>
+
+                    {/* Modals */}
+                    <NewGroupModal
+                        show={showNewGroupModal}
+                        onClose={() => setShowNewGroupModal(false)}
+                        onCreated={handleGroupCreated}
+                    />
+                    <RenameChatModal
+                        show={!!renameChat}
+                        chat={renameChat}
+                        onClose={() => setRenameChat(null)}
+                        onRenamed={handleChatRenamed}
+                    />
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
