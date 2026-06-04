@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# Load env before importing our modules (they need GOOGLE_API_KEY)
+# Load env before importing our modules (they need GROQ_API_KEY)
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 from document_loader import (

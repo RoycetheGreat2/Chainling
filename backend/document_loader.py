@@ -11,7 +11,7 @@ from typing import Optional
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader, Docx2txtLoader, TextLoader
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
 # Persistent directory for ChromaDB data
@@ -26,9 +26,9 @@ text_splitter = RecursiveCharacterTextSplitter(
 )
 
 
-def get_embeddings() -> GoogleGenerativeAIEmbeddings:
-    """Get the embedding model instance."""
-    return GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+def get_embeddings() -> HuggingFaceEmbeddings:
+    """Get the embedding model instance (runs locally, no API key needed)."""
+    return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
 def get_vectorstore(group_id: str) -> Chroma:

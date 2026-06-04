@@ -2,7 +2,7 @@
 
 A document Q&A app. Upload PDFs, Word docs, or text files, then ask questions about them in a chat interface. The AI answers using only the content from your uploaded documents and cites where it found the information.
 
-Built with a FastAPI backend, a React frontend (single HTML file), and Groq's Llama 3.3 70B for the chat model. Documents are indexed using Google's embedding API and stored in ChromaDB.
+Built with a FastAPI backend, a React frontend (single HTML file), and Groq's Llama 3.3 70B for the chat model. Documents are indexed using local HuggingFace embeddings and stored in ChromaDB.
 
 ## Setup
 
